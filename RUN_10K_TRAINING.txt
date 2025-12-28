@@ -1,0 +1,347 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║     HOW TO RUN THE 10,000 SAMPLE MEGA DATASET - STEP BY STEP GUIDE         ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+  🎯 QUICK REFERENCE - RUN THESE COMMANDS IN ORDER
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Generate 10,000 Fire Locations
+───────────────────────────────────────
+$ python step1_bypass.py
+
+Expected Output:
+  ✓ Generating 10,000 fire location samples...
+  ✓ Total Samples: 10,000
+  ✓ Date Range: 2022-01-01 to 2023-12-31
+  ✓ Saved to: data/raw/fire_locations.csv
+Time: < 1 second
+
+
+STEP 2: Download 10,000 Satellite Images
+─────────────────────────────────────────
+$ python step2_get_images.py
+
+Expected Output:
+  ✓ Found 10,000 locations. Downloading satellite tiles...
+  ✓ Downloaded: fire_0_38.45_-121.02.jpg
+  ✓ Downloaded: fire_1_38.52_-120.98.jpg
+  ... (10,000 images total)
+Time: 30-60 minutes (rate-limited by ArcGIS)
+
+
+STEP 3: Process Weather Data & Create Masks
+────────────────────────────────────────────
+$ python step3_process_data.py
+
+Expected Output:
+  ✓ Processing 10,000 samples...
+  ✓ [✓] Processed Sample 0
+  ✓ [✓] Processed Sample 1
+  ... (10,000 samples total)
+  ✓ DONE! Created 10,000 complete training samples
+Time: 20-30 minutes
+
+
+STEP 4: Train the Model
+──────────────────────
+$ python step5_train.py
+
+Expected Output:
+  Starting Training on: cuda (or cpu)
+  Loaded 10,000 samples.
+  Epoch [1/50] -- Loss: 0.6523
+  Epoch [2/50] -- Loss: 0.5234
+  Epoch [3/50] -- Loss: 0.4156
+  ...
+  Epoch [50/50] -- Loss: 0.0842
+  TRAINING COMPLETE!
+  Model saved to: geo_temporal_model.pth
+Time: 30-45 minutes (GPU) or ~4 hours (CPU)
+
+
+STEP 5: Visualize Results (Optional)
+────────────────────────────────────
+$ python step6_visualize.py
+
+Shows: 3-panel matplotlib figure
+  ├─ Left: Satellite input image
+  ├─ Center: Ground truth fire mask
+  └─ Right: AI prediction heatmap (red = high risk)
+Time: 5 seconds
+
+
+STEP 6: Launch Web Interface
+─────────────────────────────
+$ uvicorn main:app --reload
+
+Output:
+  INFO:     Application startup complete
+  Uvicorn running on http://127.0.0.1:8000
+
+Visit: http://localhost:8000
+  • Upload satellite image
+  • Get fire risk prediction
+  • See heatmap output
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  📋 DETAILED SETUP INSTRUCTIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+BEFORE STARTING:
+  1. Verify disk space: ls -lh data/ (should have 5+ GB free)
+  2. Check RAM: Task Manager → Performance (12+ GB available)
+  3. Ensure internet: Test connectivity
+  4. Virtual environment: Activated (see terminal prompt: (venv))
+
+IF VIRTUAL ENVIRONMENT NOT ACTIVE:
+  $ & "venv\Scripts\Activate.ps1"  # PowerShell
+  OR
+  $ source venv/bin/activate       # Linux/Mac
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  ⚡ FAST EXECUTION (SKIP DOWNLOADS, USE EXISTING DATA)
+═══════════════════════════════════════════════════════════════════════════════
+
+If you already have downloaded images and weather data:
+
+  1. Generate locations:
+     $ python step1_bypass.py
+  
+  2. Skip steps 2-3, go directly to training:
+     $ python step5_train.py
+  
+  This saves 1-2 hours of downloads!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  💾 HANDLING LARGE DOWNLOADS (10,000 IMAGES)
+═══════════════════════════════════════════════════════════════════════════════
+
+PROBLEM: Step 2 takes a long time
+
+SOLUTION 1: Run in background
+  # Start download
+  $ python step2_get_images.py &
+  
+  # Check progress occasionally
+  $ ls data/raw/images/ | wc -l  # Count downloaded images
+
+
+SOLUTION 2: Restart from checkpoint
+  If interrupted, just run again:
+  $ python step2_get_images.py
+  It will skip already-downloaded images and continue
+
+
+SOLUTION 3: Reduce sampling temporarily
+  Edit step2_get_images.py line ~50:
+  
+  # Original:
+  for index, row in df.iterrows():
+  
+  # Temporary (test with 100 images):
+  for index, row in df.head(100).iterrows():
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  🖥️ MONITORING TRAINING PROGRESS
+═══════════════════════════════════════════════════════════════════════════════
+
+While step5_train.py is running:
+
+TERMINAL OUTPUT:
+  Epoch [1/50] -- Loss: 0.6523
+  Epoch [2/50] -- Loss: 0.5234   ← Loss should decrease
+  Epoch [3/50] -- Loss: 0.4156
+  ...
+
+WHAT TO LOOK FOR:
+  ✓ Loss gradually decreasing
+  ✓ Loss should be < 0.1 by epoch 40-50
+  ✓ Training time should be consistent per epoch
+
+WARNING SIGNS:
+  ✗ Loss not decreasing → Learning rate too high
+  ✗ Loss increasing → Learning rate too low
+  ✗ Extremely slow → CPU used instead of GPU
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  🔧 TROUBLESHOOTING LARGE DATASET
+═══════════════════════════════════════════════════════════════════════════════
+
+PROBLEM: "MemoryError" or "Out of memory"
+
+  Solution 1: Reduce batch size
+    Edit config.py:
+    BATCH_SIZE = 8  →  BATCH_SIZE = 4  (or 2)
+  
+  Solution 2: Reduce samples temporarily
+    Edit step1_bypass.py:
+    generate_large_dataset(num_samples=10000)  →  (num_samples=5000)
+
+
+PROBLEM: Network timeout during image downloads
+
+  Solution: Step2 has retry logic
+    Just run again:
+    $ python step2_get_images.py
+    (It will skip completed images and retry failed ones)
+
+
+PROBLEM: Weather API rate limit
+
+  Solution: Step3 automatically waits
+    Just let it run, it will resume after cooldown
+
+
+PROBLEM: "CUDA out of memory" during training
+
+  Solution 1: Reduce batch size (BATCH_SIZE = 4)
+  Solution 2: Use CPU instead (DEVICE = 'cpu')
+  Solution 3: Reduce EPOCHS (50 → 30)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  📊 REAL-TIME MONITORING
+═══════════════════════════════════════════════════════════════════════════════
+
+Monitor disk usage during downloads:
+  $ watch -n 5 "du -sh data/raw/images/"  # Updates every 5 seconds
+
+Monitor GPU usage during training:
+  $ nvidia-smi  # NVIDIA GPUs (updates in real-time)
+
+Count downloaded images:
+  $ ls data/raw/images/ | wc -l
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  ⏱️ TIME BREAKDOWN (REALISTIC)
+═══════════════════════════════════════════════════════════════════════════════
+
+Activity                     CPU        GPU        Total
+──────────────────────────────────────────────────────────
+step1_bypass.py             <1 sec      <1 sec     <1 sec
+step2_get_images.py         45 min      45 min     45 min  ← Network limited
+step3_process_data.py       25 min      25 min     25 min  ← API limited
+step5_train.py              ~4 hrs      30 min     variable ← GPU helps most
+step6_visualize.py          5 sec       5 sec      5 sec
+──────────────────────────────────────────────────────────
+TOTAL (with GPU):           ~70 min
+TOTAL (CPU only):           ~5 hours
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  🎓 WHAT'S HAPPENING IN EACH STEP
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Generate Fire Locations
+  • Creates 10,000 synthetic fire coordinates
+  • Geographic clustering (realistic hotspots)
+  • Date range: 2022-2024
+  • Saves to: fire_locations.csv
+
+STEP 2: Download Satellite Images
+  • For each location: downloads 256×256 satellite tile
+  • Source: ArcGIS World Imagery (free)
+  • Resolution: ~4 meters/pixel
+  • Storage: ~2.5 MB per image × 10,000 = 2.5 GB
+
+STEP 3: Process Weather Data
+  • For each location & date: fetches 24-hour weather
+  • Source: Open-Meteo API (free)
+  • Features: Temperature, Humidity, Wind Speed, Wind Direction
+  • Creates: synthetic fire masks (white = fire, black = no fire)
+
+STEP 4: Train Model
+  • Input: 256×256 images + 24h weather data
+  • Process: 50 epochs, batch size 8
+  • Training samples: 8,000 (80%)
+  • Validation samples: 2,000 (20%)
+  • Output: geo_temporal_model.pth (~50 MB)
+
+STEP 5: Visualize
+  • Loads trained model
+  • Picks random test sample
+  • Shows: Input | Ground Truth | AI Prediction
+
+STEP 6: Deploy
+  • FastAPI web server
+  • Accepts image upload
+  • Returns fire risk heatmap
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  🚀 OPTIMIZED EXECUTION (SAVES TIME)
+═══════════════════════════════════════════════════════════════════════════════
+
+RUN MULTIPLE STEPS IN PARALLEL:
+
+Terminal 1:
+  $ python step2_get_images.py      (downloading in background)
+
+Terminal 2 (wait for step1 to complete):
+  $ python step3_process_data.py    (processing while downloading)
+
+Terminal 3 (wait for steps 2-3 to complete):
+  $ python step5_train.py           (training on complete data)
+
+This way: Step 2 + Step 3 run mostly in parallel
+Result: Save ~15-30 minutes total
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  ✅ SUCCESS INDICATORS
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1 SUCCESS:
+  ✓ fire_locations.csv created with 10,000 rows
+  ✓ File size: ~2 MB
+  ✓ Columns: latitude, longitude, acq_date, confidence
+
+STEP 2 SUCCESS:
+  ✓ data/raw/images/ folder contains 10,000 *.jpg files
+  ✓ Each file: ~256×256 pixels, ~2.5 MB
+  ✓ Total size: ~2.5 GB
+
+STEP 3 SUCCESS:
+  ✓ data/processed/weather/ contains 10,000 *.npy files
+  ✓ data/processed/masks/ contains 10,000 *_mask.png files
+  ✓ Each weather file: ~10 KB
+  ✓ Each mask: ~5 KB
+
+STEP 4 SUCCESS:
+  ✓ geo_temporal_model.pth created (~50 MB)
+  ✓ Final loss value: 0.08-0.15
+  ✓ Training completed without errors
+  ✓ Can see loss decreasing each epoch
+
+STEP 5 SUCCESS:
+  ✓ Matplotlib window opens
+  ✓ Shows 3 images (input, truth, prediction)
+  ✓ Prediction looks reasonable (red = fire risk)
+
+STEP 6 SUCCESS:
+  ✓ Server starts: "Uvicorn running on http://127.0.0.1:8000"
+  ✓ Can open http://localhost:8000
+  ✓ Can upload images
+  ✓ Get heatmap responses
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  📞 STILL NEED HELP?
+═══════════════════════════════════════════════════════════════════════════════
+
+Check these files:
+  • README.md              → Comprehensive documentation
+  • MEGA_DATASET_UPDATE.txt → Dataset scale info
+  • SETUP_COMPLETE.txt     → Setup details
+  • config.py              → Configuration reference
+
+═══════════════════════════════════════════════════════════════════════════════
+                     READY? LET'S TRAIN MEGA MODEL!
+═══════════════════════════════════════════════════════════════════════════════
