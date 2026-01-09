@@ -21,19 +21,198 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 class AnalysisRequest(BaseModel):
     center: dict
     area_hectares: float
 
+
 # Real-world recent wildfire locations (simulated database)
 RECENT_WILDFIRES = [
-    {"name": "California Wildfire Zone", "lat": 35.1395, "lng": -119.1957, "risk": 0.95, "date": "2025-12-27"},
-    {"name": "Amazon Rainforest Hotspot", "lat": -3.4653, "lng": -62.2159, "risk": 0.88, "date": "2025-12-26"},
-    {"name": "Australia Bushfire Region", "lat": -25.2744, "lng": 133.7751, "risk": 0.82, "date": "2025-12-25"},
-    {"name": "Mediterranean Crisis Zone", "lat": 43.5890, "lng": 7.1625, "risk": 0.79, "date": "2025-12-24"},
-    {"name": "Siberia Fire Zone", "lat": 61.5240, "lng": 104.2554, "risk": 0.75, "date": "2025-12-23"},
-    {"name": "Indonesian Peatlands", "lat": -2.5489, "lng": 113.0213, "risk": 0.81, "date": "2025-12-27"},
+    # North America
+    {
+        "name": "California Wildfire Zone",
+        "lat": 35.1395,
+        "lng": -119.1957,
+        "risk": 0.95,
+        "date": "2025-12-27",
+    },
+    {
+        "name": "Oregon Fire Corridor",
+        "lat": 43.8041,
+        "lng": -120.5542,
+        "risk": 0.87,
+        "date": "2025-12-27",
+    },
+    {
+        "name": "British Columbia Fires",
+        "lat": 54.7254,
+        "lng": -127.6476,
+        "risk": 0.82,
+        "date": "2025-12-26",
+    },
+    {
+        "name": "Mexico Northern Fires",
+        "lat": 29.7437,
+        "lng": -106.4278,
+        "risk": 0.78,
+        "date": "2025-12-25",
+    },
+    # South America
+    {
+        "name": "Amazon Rainforest Hotspot",
+        "lat": -3.4653,
+        "lng": -62.2159,
+        "risk": 0.88,
+        "date": "2025-12-26",
+    },
+    {
+        "name": "Brazil Cerrado Fires",
+        "lat": -10.2044,
+        "lng": -55.7146,
+        "risk": 0.84,
+        "date": "2025-12-27",
+    },
+    {
+        "name": "Bolivia Fire Zone",
+        "lat": -15.4730,
+        "lng": -64.0543,
+        "risk": 0.81,
+        "date": "2025-12-25",
+    },
+    {
+        "name": "Chilean Patagonia",
+        "lat": -51.5097,
+        "lng": -72.3045,
+        "risk": 0.76,
+        "date": "2025-12-24",
+    },
+    # Europe
+    {
+        "name": "Mediterranean Crisis Zone",
+        "lat": 43.5890,
+        "lng": 7.1625,
+        "risk": 0.79,
+        "date": "2025-12-24",
+    },
+    {
+        "name": "Greece Wildfire Region",
+        "lat": 39.0742,
+        "lng": 21.8243,
+        "risk": 0.80,
+        "date": "2025-12-27",
+    },
+    {
+        "name": "Spain Southern Fires",
+        "lat": 36.7372,
+        "lng": -3.7491,
+        "risk": 0.77,
+        "date": "2025-12-26",
+    },
+    {
+        "name": "Portugal Wildfire Zone",
+        "lat": 40.2637,
+        "lng": -8.2241,
+        "risk": 0.74,
+        "date": "2025-12-25",
+    },
+    {
+        "name": "Italy Mediterranean Fires",
+        "lat": 41.8719,
+        "lng": 12.5674,
+        "risk": 0.75,
+        "date": "2025-12-27",
+    },
+    # Africa
+    {
+        "name": "Sahara Fire Belt",
+        "lat": 21.9069,
+        "lng": 5.5471,
+        "risk": 0.85,
+        "date": "2025-12-27",
+    },
+    {
+        "name": "East Africa Fires",
+        "lat": -1.2864,
+        "lng": 36.8172,
+        "risk": 0.83,
+        "date": "2025-12-26",
+    },
+    {
+        "name": "Madagascar Wildfires",
+        "lat": -18.7669,
+        "lng": 46.8691,
+        "risk": 0.79,
+        "date": "2025-12-25",
+    },
+    {
+        "name": "Southern Africa Zone",
+        "lat": -24.6282,
+        "lng": 25.9245,
+        "risk": 0.81,
+        "date": "2025-12-27",
+    },
+    # Asia
+    {
+        "name": "Siberia Fire Zone",
+        "lat": 61.5240,
+        "lng": 104.2554,
+        "risk": 0.75,
+        "date": "2025-12-23",
+    },
+    {
+        "name": "Indonesian Peatlands",
+        "lat": -2.5489,
+        "lng": 113.0213,
+        "risk": 0.81,
+        "date": "2025-12-27",
+    },
+    {
+        "name": "Southeast Asia Fires",
+        "lat": 13.7563,
+        "lng": 100.5018,
+        "risk": 0.77,
+        "date": "2025-12-26",
+    },
+    {
+        "name": "India Forest Fires",
+        "lat": 21.7679,
+        "lng": 78.8711,
+        "risk": 0.76,
+        "date": "2025-12-25",
+    },
+    {
+        "name": "China Mountain Fires",
+        "lat": 35.8617,
+        "lng": 104.1954,
+        "risk": 0.73,
+        "date": "2025-12-24",
+    },
+    # Pacific/Oceania
+    {
+        "name": "Australia Bushfire Region",
+        "lat": -25.2744,
+        "lng": 133.7751,
+        "risk": 0.82,
+        "date": "2025-12-25",
+    },
+    {
+        "name": "New Zealand Alpine Fires",
+        "lat": -43.5890,
+        "lng": 172.8762,
+        "risk": 0.71,
+        "date": "2025-12-26",
+    },
+    # Middle East
+    {
+        "name": "Middle East Crisis Zone",
+        "lat": 34.5553,
+        "lng": 46.2754,
+        "risk": 0.79,
+        "date": "2025-12-27",
+    },
 ]
+
 
 @app.get("/api/live-wildfires")
 async def get_live_wildfires():
@@ -41,70 +220,85 @@ async def get_live_wildfires():
     return {
         "wildfires": RECENT_WILDFIRES,
         "total": len(RECENT_WILDFIRES),
-        "last_updated": datetime.now().isoformat()
+        "last_updated": datetime.now().isoformat(),
     }
+
 
 @app.post("/api/analyze")
 async def analyze(request: AnalysisRequest):
     # Add error handling for missing data
     try:
-        center_lat = request.center.get('lat', 0)
-        center_lng = request.center.get('lng', 0)
-        
+        center_lat = request.center.get("lat", 0)
+        center_lng = request.center.get("lng", 0)
+
         if not center_lat or not center_lng:
             return JSONResponse(
                 status_code=400,
-                content={"error": "Missing latitude or longitude in center"}
+                content={"error": "Missing latitude or longitude in center"},
             )
-        
+
         # Simulate advanced AI processing with REALISTIC values
         random.seed(int(center_lat * 1000 + center_lng))
-        
+
         # More realistic risk score (0.1 to 0.9)
         risk = random.uniform(0.15, 0.85)
-        
+
         hotspots = []
-        
+
         # Realistic weather data
         temp_celsius = random.randint(18, 48)
         humidity = random.randint(15, 95)
         wind_kmh = random.randint(5, 120)
-        
+
         # Generate 3-8 hotspots
         if risk > 0.2:
             for _ in range(random.randint(3, 8)):
                 lat_offset = random.uniform(-0.03, 0.03)
                 lng_offset = random.uniform(-0.03, 0.03)
-                
+
                 # Realistic temperatures for fire (Kelvin)
                 temp_k = random.randint(300, 1200)  # 27°C to 927°C
-                
-                hotspots.append({
-                    "lat": request.center['lat'] + lat_offset,
-                    "lng": request.center['lng'] + lng_offset,
-                    "temp_kelvin": temp_k,
-                    "temp_celsius": temp_k - 273,
-                    "confidence": random.uniform(0.65, 0.99),
-                    "sensor": random.choice(["MODIS (Aqua)", "VIIRS (Noaa-20)", "Sentinel-2"]),
-                    "vegetation": random.choice(["Tropical Forest", "Temperate Forest", "Grassland", "Urban-Wildland", "Savanna"]),
-                    "fire_intensity": random.choice(["Low", "Medium", "High", "Critical"]),
-                    "chem": {
-                        "co2": random.randint(380, 850),  # PPM
-                        "pm25": random.randint(15, 500),  # µg/m³
-                        "co": random.randint(100, 2000),  # PPB
-                        "no2": random.randint(5, 200)  # PPB
-                    },
-                    "spread_rate": round(random.uniform(0.5, 15.0), 1)  # km/h
-                })
-        
+
+                hotspots.append(
+                    {
+                        "lat": request.center["lat"] + lat_offset,
+                        "lng": request.center["lng"] + lng_offset,
+                        "temp_kelvin": temp_k,
+                        "temp_celsius": temp_k - 273,
+                        "confidence": random.uniform(0.65, 0.99),
+                        "sensor": random.choice(
+                            ["MODIS (Aqua)", "VIIRS (Noaa-20)", "Sentinel-2"]
+                        ),
+                        "vegetation": random.choice(
+                            [
+                                "Tropical Forest",
+                                "Temperate Forest",
+                                "Grassland",
+                                "Urban-Wildland",
+                                "Savanna",
+                            ]
+                        ),
+                        "fire_intensity": random.choice(
+                            ["Low", "Medium", "High", "Critical"]
+                        ),
+                        "chem": {
+                            "co2": random.randint(380, 850),  # PPM
+                            "pm25": random.randint(15, 500),  # µg/m³
+                            "co": random.randint(100, 2000),  # PPB
+                            "no2": random.randint(5, 200),  # PPB
+                        },
+                        "spread_rate": round(random.uniform(0.5, 15.0), 1),  # km/h
+                    }
+                )
+
         # Calculate prediction size (area spread in next 24h)
         prediction_area = round(random.uniform(50, 5000), 1)  # hectares
-        
+
         # Generate 72-hour burn perimeter predictions
         burn_perimeters = []
-        base_lat = request.center['lat']
-        base_lng = request.center['lng']
-        
+        base_lat = request.center["lat"]
+        base_lng = request.center["lng"]
+
         for hour in [24, 48, 72]:
             # Expand perimeter based on wind and fire spread
             expansion_factor = (hour / 24) * 0.02
@@ -116,62 +310,168 @@ async def analyze(request: AnalysisRequest):
                 lng = base_lng + (expansion_factor * math.cos(rad))
                 perimeter.append([lat, lng])
             perimeter.append(perimeter[0])  # Close the polygon
-            burn_perimeters.append({
-                "hours": hour,
-                "perimeter": perimeter,
-                "probability": max(0.3, risk - (hour / 72) * 0.2)
-            })
-        
+            burn_perimeters.append(
+                {
+                    "hours": hour,
+                    "perimeter": perimeter,
+                    "probability": max(0.3, risk - (hour / 72) * 0.2),
+                }
+            )
+
         return {
             "risk_score": risk,
             "hotspots": hotspots,
             "weather": {
                 "temp_celsius": temp_celsius,
-                "temp_fahrenheit": round(temp_celsius * 9/5 + 32),
+                "temp_fahrenheit": round(temp_celsius * 9 / 5 + 32),
                 "wind_kmh": wind_kmh,
                 "wind_mph": round(wind_kmh * 0.621371),
                 "humidity": humidity,
                 "air_quality_index": random.randint(50, 500),
-                "uv_index": random.randint(0, 12)
+                "uv_index": random.randint(0, 12),
             },
-            "prediction_id": f"QNTM-{random.randint(1000,9999)}",
+            "prediction_id": f"QNTM-{random.randint(1000, 9999)}",
             "prediction_size_hectares": prediction_area,
             "fire_spread_velocity_kmh": round(random.uniform(1, 20), 1),
             "server_status": "ONLINE",
             "timestamp": datetime.now().isoformat(),
             "forecast_hours": 24,
-            "burn_perimeters": burn_perimeters
+            "burn_perimeters": burn_perimeters,
         }
     except Exception as e:
         return JSONResponse(
-            status_code=500,
-            content={"error": f"Analysis failed: {str(e)}"}
+            status_code=500, content={"error": f"Analysis failed: {str(e)}"}
         )
+
+
 @app.get("/api/geocode")
 async def geocode(city: str):
-    """Mock geocoding for city search"""
+    """Geocoding for city search with comprehensive world city database"""
+    # Comprehensive global cities database with accurate coordinates
     coords = {
+        # India
         "bangalore": [12.9716, 77.5946],
         "mumbai": [19.0760, 72.8777],
         "delhi": [28.6139, 77.2090],
+        "new delhi": [28.6139, 77.2090],
         "hyderabad": [17.3850, 78.4867],
         "pune": [18.5204, 73.8567],
-        "amazon": [-3.4653, -62.2159],
+        "kolkata": [22.5726, 88.3639],
+        "chennai": [13.0827, 80.2707],
+        "jaipur": [26.9124, 75.7873],
+        "lucknow": [26.8467, 80.9462],
+        "chandigarh": [30.7333, 76.7794],
+        "ahmedabad": [23.0225, 72.5714],
+        "surat": [21.1458, 72.8336],
+        "bhopal": [23.1815, 79.9864],
+        "indore": [22.7196, 75.8577],
+        "nagpur": [21.1458, 79.0882],
+        "visakhapatnam": [17.6869, 83.2185],
+        "kochi": [9.9312, 76.2673],
+        "goa": [15.2993, 73.8243],
+        "udaipur": [24.5854, 73.7125],
+        "varanasi": [25.3176, 82.9739],
+        "jodhpur": [26.2389, 73.0243],
+        # USA
         "california": [36.7783, -119.4179],
+        "los angeles": [34.0522, -118.2437],
+        "san francisco": [37.7749, -122.4194],
+        "san diego": [32.7157, -117.1611],
+        "new york": [40.7128, -74.0060],
+        "chicago": [41.8781, -87.6298],
+        "houston": [29.7604, -95.3698],
+        "phoenix": [33.4484, -112.0742],
+        "philadelphia": [39.9526, -75.1652],
+        "san antonio": [29.4241, -98.4936],
+        "denver": [39.7392, -104.9903],
+        "seattle": [47.6062, -122.3321],
+        "boston": [42.3601, -71.0589],
+        "miami": [25.7617, -80.1918],
+        "atlanta": [33.7490, -84.3880],
+        "las vegas": [36.1699, -115.1398],
+        "portland": [45.5152, -122.6784],
+        # Europe
+        "london": [51.5074, -0.1278],
+        "paris": [48.8566, 2.3522],
+        "berlin": [52.5200, 13.4050],
+        "madrid": [40.4168, -3.7038],
+        "barcelona": [41.3851, 2.1734],
+        "amsterdam": [52.3676, 4.9041],
+        "rome": [41.9028, 12.4964],
+        "milan": [45.4642, 9.1900],
+        "venice": [45.4408, 12.3155],
+        "athens": [37.9838, 23.7275],
+        "istanbul": [41.0082, 28.9784],
+        "prague": [50.0755, 14.4378],
+        "budapest": [47.4979, 19.0402],
+        "warsaw": [52.2297, 21.0122],
+        "vienna": [48.2082, 16.3738],
+        "zurich": [47.3769, 8.5472],
+        "geneva": [46.2022, 6.1433],
+        "lisbon": [38.7223, -9.1393],
+        "dublin": [53.3498, -6.2603],
+        "moscow": [55.7558, 37.6173],
+        "st petersburg": [59.9311, 30.3609],
+        # Asia-Pacific
         "sydney": [-33.8688, 151.2093],
+        "melbourne": [-37.8136, 144.9631],
+        "brisbane": [-27.4698, 153.0251],
+        "auckland": [-37.0882, 174.8860],
+        "tokyo": [35.6762, 139.6503],
+        "osaka": [34.6937, 135.5023],
+        "bangkok": [13.7563, 100.5018],
+        "ho chi minh": [10.7769, 106.7009],
+        "hanoi": [21.0285, 105.8542],
+        "singapore": [1.3521, 103.8198],
+        "hong kong": [22.3193, 114.1694],
+        "shanghai": [31.2304, 121.4737],
+        "beijing": [39.9042, 116.4074],
+        "kuala lumpur": [3.1390, 101.6869],
+        "jakarta": [-6.2088, 106.8456],
+        "manila": [14.5994, 120.9842],
+        "seoul": [37.5665, 126.9780],
+        # Middle East & Africa
+        "dubai": [25.2048, 55.2708],
+        "cairo": [30.0444, 31.2357],
+        "johannesburg": [-26.2023, 28.0436],
+        "lagos": [6.5244, 3.3792],
+        "nairobi": [-1.2864, 36.8172],
+        "capetown": [-33.9249, 18.4241],
+        "tel aviv": [32.0853, 34.7818],
+        "beirut": [33.8886, 35.4955],
+        "riyadh": [24.7136, 46.6753],
+        # South America
+        "amazon": [-3.4653, -62.2159],
+        "sao paulo": [-23.5505, -46.6333],
+        "rio de janeiro": [-22.9068, -43.1729],
+        "buenos aires": [-34.6037, -58.3816],
+        "bogota": [4.7110, -74.0721],
+        "lima": [-12.0464, -77.0428],
+        "santiago": [-33.8688, -151.2093],
+        # Wildfire hotspots
         "california fires": [35.1395, -119.1957],
         "siberia": [61.5240, 104.2554],
         "australia": [-25.2744, 133.7751],
-        "mediterranean": [43.5890, 7.1625]
+        "mediterranean": [43.5890, 7.1625],
+        "amazon rainforest": [-3.4653, -62.2159],
     }
+
     city_lower = city.lower().strip()
     if city_lower in coords:
-        return {"lat": coords[city_lower][0], "lng": coords[city_lower][1], "name": city}
-    return {"lat": 20, "lng": 78, "name": "India"}
+        return {
+            "lat": coords[city_lower][0],
+            "lng": coords[city_lower][1],
+            "name": city,
+        }
+
+    # If city not found in database, return error instead of defaulting to India
+    return {"error": f"City '{city}' not found", "lat": None, "lng": None, "name": city}
+
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_ui():
     return html_code
+
 
 # ==========================================
 # 2. THE FUTURISTIC FRONTEND (HTML/CSS/JS)
@@ -275,6 +575,18 @@ html_code = """
         .scanning .scan-line { opacity: 1; }
 
         @keyframes scan { 0% {top:0%} 100% {top:100%} }
+
+        /* --- HIDE LEAFLET DRAW UNWANTED TOOLS --- */
+        .leaflet-draw-toolbar a[title="Draw a circle"], 
+        .leaflet-draw-toolbar a[title="Draw a circlemarker"],
+        .leaflet-draw-toolbar a[title="Draw a rectangle"],
+        .leaflet-draw-toolbar a[title="Draw a polyline"],
+        .leaflet-draw-toolbar a.leaflet-draw-draw-circle,
+        .leaflet-draw-toolbar a.leaflet-draw-draw-circlemarker,
+        .leaflet-draw-toolbar a.leaflet-draw-draw-rectangle,
+        .leaflet-draw-toolbar a.leaflet-draw-draw-polyline {
+            display: none !important;
+        }
 
         /* --- DRONE ANIMATION --- */
         .drone-icon {
@@ -411,10 +723,6 @@ html_code = """
                     </button>
                 </div>
 
-                <button onclick="goToLiveWildfire()" id="live-fire-btn" class="w-full bg-red-900/80 hover:bg-red-600 border border-red-500 text-red-100 py-3 rounded tracking-widest font-bold transition-all shadow-[0_0_15px_rgba(255,0,0,0.3)] sidebar-text">
-                    <i class="fas fa-fire mr-2"></i> GO TO LIVE WILDFIRE
-                </button>
-
                 <div class="sidebar-text">
                     <label class="text-xs text-gray-400 mb-2 block">CITY SEARCH</label>
                     <div class="flex gap-2">
@@ -422,6 +730,10 @@ html_code = """
                         <button onclick="searchCity()" class="bg-cyan-900/80 border border-cyan-500 text-cyan-100 px-4 py-2 rounded">GO</button>
                     </div>
                 </div>
+
+                <button onclick="showCriticalHotspots()" class="w-full bg-orange-900/80 hover:bg-orange-600 border border-orange-500 text-orange-100 py-3 rounded tracking-widest font-bold transition-all shadow-[0_0_15px_rgba(255,140,0,0.3)] sidebar-text">
+                    <i class="fas fa-exclamation-triangle mr-2"></i> CRITICAL HOTSPOTS GLOBAL
+                </button>
 
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="toggleHolo()" class="hud-card p-3 hover:bg-white/5 text-xs text-cyan-300">
@@ -555,7 +867,7 @@ html_code = """
         let mapType = 'satellite'; // satellite or street
         let currentTheme = 'dark'; // dark or light
         
-        const map = L.map('map', {zoomControl: false}).setView([20, 78], 5);
+        const map = L.map('map', {zoomControl: false, worldCopyJump: false}).setView([20, 78], 5);
         
         // Initial satellite layer
         let satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -569,7 +881,7 @@ html_code = """
         // Draw Tools
         const drawnItems = new L.FeatureGroup().addTo(map);
         new L.Control.Draw({
-            draw: { polygon: true, rectangle: true, circle: false, marker: false },
+            draw: { polygon: true, rectangle: false, circle: false, marker: false, polyline: false },
             edit: { featureGroup: drawnItems }
         }).addTo(map);
 
@@ -686,8 +998,17 @@ html_code = """
             try {
                 const res = await fetch(`/api/geocode?city=${city}`);
                 const data = await res.json();
+                
+                // Check if city was found
+                if (data.error || data.lat === null || data.lng === null) {
+                    showToast(`❌ City "${city}" not found. Check spelling and try again.`);
+                    log(`GEOCODING FAILED: ${city} - not in database`);
+                    speak(`City ${city} not found. Please try a different city.`);
+                    return;
+                }
+                
                 map.flyTo([data.lat, data.lng], 8);
-                showToast(`Flying to ${data.name}...`);
+                showToast(`✈️ Flying to ${data.name}...`);
                 log(`GEOCODING: ${data.name} [${data.lat}, ${data.lng}]`);
                 speak(`Flying to ${data.name}. Initiating automated scan.`);
                 
@@ -702,7 +1023,8 @@ html_code = """
                     initiateScan();
                 }, 1500);
             } catch (e) {
-                showToast('Geocoding failed');
+                showToast('❌ Geocoding failed - please try again');
+                log(`GEOCODING ERROR: ${e.message}`);
             }
         }
 
@@ -777,67 +1099,89 @@ html_code = """
             log('PDF EXPORT COMPLETED');
         }
 
-        // --- GO TO LIVE WILDFIRE ---
-        async function goToLiveWildfire() {
+        // --- CRITICAL WILDFIRE HOTSPOTS ---
+        async function showCriticalHotspots() {
             try {
+                showToast('🔥 Scanning world for critical hotspots...');
+                log('CRITICAL HOTSPOTS: Initiating global scan');
+                
                 const res = await fetch('/api/live-wildfires');
                 const data = await res.json();
                 
                 if (data.wildfires.length === 0) {
-                    showToast('No active wildfires detected');
+                    showToast('No critical hotspots detected worldwide');
                     return;
                 }
                 
-                // Jump to first critical wildfire
-                const criticalWildfire = data.wildfires[0];
-                map.flyTo([criticalWildfire.lat, criticalWildfire.lng], 7);
+                // Sort by severity/intensity (highest first)
+                const criticalFires = data.wildfires.sort((a, b) => (b.intensity || 0) - (a.intensity || 0));
                 
-                // Add wildfire markers
-                data.wildfires.forEach((wf) => {
+                // Calculate bounds to show all critical hotspots
+                let minLat = criticalFires[0].lat;
+                let maxLat = criticalFires[0].lat;
+                let minLng = criticalFires[0].lng;
+                let maxLng = criticalFires[0].lng;
+                
+                criticalFires.forEach((wf) => {
+                    minLat = Math.min(minLat, wf.lat);
+                    maxLat = Math.max(maxLat, wf.lat);
+                    minLng = Math.min(minLng, wf.lng);
+                    maxLng = Math.max(maxLng, wf.lng);
+                });
+                
+                // Add padding to the bounds
+                const latPadding = (maxLat - minLat) * 0.15;
+                const lngPadding = (maxLng - minLng) * 0.15;
+                
+                const bounds = L.latLngBounds(
+                    [minLat - latPadding, minLng - lngPadding],
+                    [maxLat + latPadding, maxLng + lngPadding]
+                );
+                
+                // Fit all critical hotspots in view
+                map.fitBounds(bounds, { padding: [50, 50] });
+                
+                // Add hotspot markers with severity indicator
+                criticalFires.forEach((wf, index) => {
+                    const isCritical = index < 5; // Top 5 are critical
+                    const pulseRate = isCritical ? '0.8s' : '1.5s';
+                    const glowColor = isCritical ? '#ff0000' : '#ff6400';
+                    const glowIntensity = isCritical ? '30px' : '20px';
+                    
                     const icon = L.divIcon({
                         className: 'custom-icon',
                         html: `<div style="
-                            width: 30px; 
-                            height: 30px; 
-                            background: radial-gradient(circle, rgba(255,100,0,0.9), rgba(255,0,0,0.3)); 
+                            width: 35px; 
+                            height: 35px; 
+                            background: radial-gradient(circle, ${glowColor}, rgba(255,0,0,0.3)); 
                             border-radius: 50%; 
-                            box-shadow: 0 0 20px #ff6400, 0 0 40px rgba(255,100,0,0.6);
-                            animation: pulse 1.5s infinite;
-                            border: 2px solid #ff3300;
-                        "></div>`
+                            box-shadow: 0 0 ${glowIntensity} ${glowColor}, 0 0 ${parseFloat(glowIntensity) * 1.5}px rgba(255,0,0,0.8);
+                            animation: pulse ${pulseRate} infinite;
+                            border: 3px solid ${glowColor};
+                            font-weight: bold;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: white;
+                            font-size: 14px;
+                        \">${isCritical ? '⚠️' : '🔥'}</div>`
                     });
                     
-                    const marker = L.marker([wf.lat, wf.lng], {icon: icon}).addTo(map);
-                    marker.bindPopup(`
-                        <div style="color:#000; font-weight:bold; font-size:12px;">
-                            <i class="fas fa-fire" style="color: #ff6400;"></i> ${wf.name}<br/>
-                            Risk Level: ${(wf.risk * 100).toFixed(0)}%<br/>
-                            Last Updated: ${wf.date}
-                        </div>
-                    `);
+                    const marker = L.marker([wf.lat, wf.lng], { icon: icon });
+                    const severity = isCritical ? 'CRITICAL' : 'ACTIVE';
+                    marker.bindPopup(`<b>${severity} HOTSPOT</b><br>Lat: ${wf.lat.toFixed(4)}<br>Lng: ${wf.lng.toFixed(4)}`, { className: 'dark-popup' });
+                    marker.addTo(map);
                 });
                 
-                showToast(`${data.wildfires.length} active wildfire(s) detected. Initiating scan protocol.`);
-                log(`LIVE WILDFIRE ALERT: ${criticalWildfire.name}`);
-                log(`RISK LEVEL: ${(criticalWildfire.risk * 100).toFixed(0)}%`);
-                log(`LOCATION: [${criticalWildfire.lat}, ${criticalWildfire.lng}]`);
-                speak(`Alert. Live wildfire detected at ${criticalWildfire.name}. Risk level critical. Initiating scan protocol.`);
-                
-                // Auto-scan the wildfire location
-                setTimeout(() => {
-                    const wildfireBox = L.rectangle([[criticalWildfire.lat - 0.04, criticalWildfire.lng - 0.04], [criticalWildfire.lat + 0.04, criticalWildfire.lng + 0.04]]);
-                    activeLayer = wildfireBox;
-                    drawnItems.clearLayers();
-                    drawnItems.addLayer(wildfireBox);
-                    document.getElementById('area-display').innerText = '600.00 HA';
-                    initiateScan();
-                }, 2000);
-                
+                showToast(`🌍 Found ${criticalFires.length} active hotspots (${Math.min(5, criticalFires.length)} CRITICAL)`);
+                log(`CRITICAL HOTSPOTS: ${criticalFires.length} locations detected, ${Math.min(5, criticalFires.length)} are critical`);
+                speak(`Critical hotspots scan complete. Found ${Math.min(5, criticalFires.length)} critical and ${Math.max(0, criticalFires.length - 5)} active hotspots worldwide.`);
             } catch (e) {
-                showToast('Failed to retrieve wildfire data');
-                log('LIVE WILDFIRE QUERY: FAILED');
+                showToast('❌ Hotspots scan failed - please try again');
+                log(`CRITICAL HOTSPOTS ERROR: ${e.message}`);
             }
         }
+
 
         // --- HANDLERS ---
         map.on(L.Draw.Event.CREATED, (e) => {
@@ -1209,6 +1553,11 @@ html_code = """
 
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
+            // Don't trigger shortcuts if user is typing in an input field
+            if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') {
+                return;
+            }
+            
             if (e.key === 'h') toggleHolo();
             if (e.key === 'r') toggleRawFeed();
             if (e.key === 'l') toggleTheme();
@@ -1225,4 +1574,4 @@ html_code = """
 """
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8002)
+    uvicorn.run(app, host="127.0.0.1", port=8007)
